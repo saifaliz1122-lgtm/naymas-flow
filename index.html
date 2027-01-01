@@ -12,7 +12,128 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>/* PRODUCT DETAILS MODAL */
+.details-overlay {
+  position:fixed;
+  inset:0;
+  background:rgba(25,20,18,.68);
+  z-index:110;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.details-overlay.show {
+  display:flex;
+}
+
+.details-box {
+  width:min(850px,100%);
+  background:#fff;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  position:relative;
+  max-height:90vh;
+  overflow:auto;
+  box-shadow:0 20px 70px rgba(0,0,0,.2);
+}
+
+.details-box > img {
+  width:100%;
+  height:100%;
+  min-height:420px;
+  object-fit:cover;
+  background:var(--soft);
+}
+
+.details-content {
+  padding:45px 35px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.details-content h2 {
+  font-family:'Playfair Display',serif;
+  font-size:32px;
+  font-weight:400;
+  margin:12px 0;
+}
+
+.details-content p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:2;
+  margin:12px 0;
+}
+
+.details-price {
+  font-size:22px;
+  font-weight:600;
+  margin:12px 0;
+}
+
+.details-close {
+  position:absolute;
+  top:12px;
+  right:15px;
+  border:0;
+  background:white;
+  font-size:27px;
+  width:35px;
+  height:35px;
+  z-index:2;
+}
+
+.quantity-control {
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin:18px 0;
+}
+
+.quantity-control button {
+  width:36px;
+  height:36px;
+  background:#f3eeea;
+  border:0;
+  font-size:19px;
+  color:var(--text);
+}
+
+.quantity-control span {
+  font-weight:600;
+}
+
+.details-add {
+  width:100%;
+  margin-top:12px;
+}
+
+.product-image,
+.product-name {
+  cursor:pointer;
+}
+
+@media(max-width:650px) {
+  .details-box {
+    grid-template-columns:1fr;
+  }
+
+  .details-box > img {
+    min-height:230px;
+    max-height:280px;
+  }
+
+  .details-content {
+    padding:25px;
+  }
+
+  .details-content h2 {
+    font-size:26px;
+  }
+}
 
 <style>
 :root {
@@ -878,7 +999,43 @@ a { text-decoration:none; color:inherit; }
   </div>
   <div id="drawerContent"></div>
 </aside>
+<div class="details-overlay" id="detailsOverlay"
+     onclick="if(event.target===this) closeProductDetails()">
 
+  <div class="details-box">
+
+    <button class="details-close"
+            onclick="closeProductDetails()">×</button>
+
+    <img id="detailsImage" src="" alt="Product">
+
+    <div class="details-content">
+
+      <div class="product-category" id="detailsCategory"></div>
+
+      <h2 id="detailsName"></h2>
+
+      <div class="details-price" id="detailsPrice"></div>
+
+      <p id="detailsDescription"></p>
+
+      <p id="detailsStock"></p>
+
+      <div class="quantity-control">
+        <button onclick="changeDetailsQty(-1)">−</button>
+        <span id="detailsQty">1</span>
+        <button onclick="changeDetailsQty(1)">+</button>
+      </div>
+
+      <button class="primary-btn details-add"
+              id="detailsAddButton"
+              onclick="addDetailsToCart()">
+        ADD TO BAG
+      </button>
+
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -992,7 +1149,7 @@ function renderProducts() {
     return;
   }
 
-  grid.innerHTML = list.map(p => `
+  grid.innerHTML = list.map(p => `   <article class="product-card">      <div class="product-image"          onclick="openProductDetails(${Number(p.id)})">        <img src="${safeImage(p.image_url)}"            alt="${escapeHTML(p.name)}"            loading="lazy"            onerror="this.src='https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80'">        <button class="wish-btn ${wishlist.includes(p.id) ? "selected" : ""}"               onclick="event.stopPropagation();toggleWishlist(${Number(p.id)})"               aria-label="Add to wishlist">          ${wishlist.includes(p.id) ? "♥" : "♡"}        </button>     </div>      <div class="product-info">        <div class="product-category">         ${escapeHTML(p.category || "Collection")}       </div>        <h3 class="product-name"           onclick="openProductDetails(${Number(p.id)})">         ${escapeHTML(p.name)}       </h3>        <p class="product-description">         ${escapeHTML(p.description || "A beautiful everyday essential.")}       </p>        <div class="product-bottom">          <span class="product-price">${money(p.price)}</span>          <button class="add-btn"                 onclick="addToCart(${Number(p.id)})">           Add to Bag         </button>        </div>     </div>   </article> `).join("");(p => `
     <article class="product-card">
       <div class="product-image">
         <img src="${safeImage(p.image_url)}"
@@ -1019,7 +1176,108 @@ function renderProducts() {
     </article>
   `).join("");
 }
+let selectedProduct = null;
+let detailsQty = 1;
 
+function openProductDetails(id) {
+
+  selectedProduct = products.find(
+    p => Number(p.id) === Number(id)
+  );
+
+  if (!selectedProduct) return;
+
+  detailsQty = 1;
+
+  document.getElementById("detailsImage").src =
+    safeImage(selectedProduct.image_url);
+
+  document.getElementById("detailsName").textContent =
+    selectedProduct.name;
+
+  document.getElementById("detailsCategory").textContent =
+    selectedProduct.category || "Collection";
+
+  document.getElementById("detailsPrice").textContent =
+    money(selectedProduct.price);
+
+  document.getElementById("detailsDescription").textContent =
+    selectedProduct.description || "A beautiful everyday essential.";
+
+  const stock = Number(selectedProduct.stock || 0);
+
+  document.getElementById("detailsStock").textContent =
+    stock > 0 ? "Available Stock: " + stock : "Currently Out of Stock";
+
+  document.getElementById("detailsQty").textContent = detailsQty;
+
+  const button = document.getElementById("detailsAddButton");
+
+  button.disabled = stock <= 0;
+  button.textContent = stock > 0 ? "ADD TO BAG" : "OUT OF STOCK";
+
+  document.getElementById("detailsOverlay").classList.add("show");
+}
+
+function closeProductDetails() {
+  document.getElementById("detailsOverlay").classList.remove("show");
+  selectedProduct = null;
+}
+
+function changeDetailsQty(amount) {
+
+  if (!selectedProduct) return;
+
+  const stock = Number(selectedProduct.stock || 0);
+
+  if (stock <= 0) return;
+
+  detailsQty = Math.max(
+    1,
+    Math.min(stock, detailsQty + amount)
+  );
+
+  document.getElementById("detailsQty").textContent = detailsQty;
+}
+
+function addDetailsToCart() {
+
+  if (!selectedProduct) return;
+
+  const stock = Number(selectedProduct.stock || 0);
+
+  if (stock <= 0) {
+    notify("This product is out of stock");
+    return;
+  }
+
+  const existing = cart.find(
+    item => Number(item.id) === Number(selectedProduct.id)
+  );
+
+  const currentQty = existing ? Number(existing.quantity) : 0;
+
+  if (currentQty + detailsQty > stock) {
+    notify("Not enough stock available");
+    return;
+  }
+
+  if (existing) {
+    existing.quantity += detailsQty;
+  } else {
+    cart.push({
+      id:selectedProduct.id,
+      name:selectedProduct.name,
+      price:selectedProduct.price,
+      image_url:selectedProduct.image_url,
+      quantity:detailsQty
+    });
+  }
+
+  saveData();
+  closeProductDetails();
+  notify("Added to your bag");
+}
 function addToCart(id) {
   const product = products.find(p => Number(p.id) === id);
   if (!product) return;
