@@ -14,7 +14,7 @@ html = r'''<!DOCTYPE html>
   <style>
     :root{--bg:#fbf8f6;--paper:#fff;--ink:#382b2c;--muted:#8c7b7c;--rose:#b8757d;--rose-dark:#925861;--line:#eee3e1;--gold:#b99565}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif}
-    a{color:inherit;text-decoration:none}button,input{font:inherit}.topline{background:#4a3438;color:#fff;text-align:center;padding:9px 14px;font-size:11px;letter-spacing:2px}
+    a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}.topline{background:#4a3438;color:#fff;text-align:center;padding:9px 14px;font-size:11px;letter-spacing:2px}
     header{position:sticky;top:0;z-index:10;background:rgba(251,248,246,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
     .nav{max-width:1180px;margin:auto;min-height:76px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
     .brand{font:600 27px "Playfair Display",serif;letter-spacing:.2px}.brand span{color:var(--rose)}
@@ -39,11 +39,12 @@ html = r'''<!DOCTYPE html>
     .product{background:#fff;border:1px solid #f0e8e6;transition:transform .25s,box-shadow .25s;min-width:0}.product:hover{transform:translateY(-4px);box-shadow:0 12px 30px #5a35350d}
     .product-image{height:255px;background:#f4eeeb;display:flex;align-items:center;justify-content:center;overflow:hidden}
     .product-image img{width:100%;height:100%;object-fit:cover;display:block}.no-image{font:italic 16px "Playfair Display",serif;color:#b89a98}
-    .product-info{padding:15px}.category{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rose)}.product h3{font:500 17px "Playfair Display",serif;margin:7px 0 6px}.description{font-size:11px;line-height:1.6;color:var(--muted);min-height:34px}.price-row{display:flex;align-items:center;justify-content:space-between;margin-top:13px}.price{font-size:14px;font-weight:700}.add{border:0;background:#f3e5e3;color:#86565e;padding:9px 12px;font-size:10px;cursor:pointer}.add:hover{background:var(--rose-dark);color:white}
+    .product-info{padding:15px}.category{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--rose)}.product h3{font:500 17px "Playfair Display",serif;margin:7px 0 6px}.description{font-size:11px;line-height:1.6;color:var(--muted);min-height:34px}.price-row{display:flex;align-items:center;justify-content:space-between;margin-top:13px;gap:8px}.price{font-size:14px;font-weight:700}.add{border:0;background:#f3e5e3;color:#86565e;padding:9px 12px;font-size:10px;cursor:pointer}.add:hover{background:var(--rose-dark);color:white}
     .state{text-align:center;grid-column:1/-1;padding:55px 15px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:13px}.state h3{font:500 23px "Playfair Display",serif;color:var(--ink);margin:0 0 8px}
     .about{background:#f1e5e2;padding:55px 24px;text-align:center}.about-inner{max-width:650px;margin:auto}.about h2{font-size:32px}.about p{font-size:13px;line-height:1.9;color:#765f61}
     footer{background:#49363a;color:#f9eeec;text-align:center;padding:30px 20px;font-size:11px;letter-spacing:.5px}footer .brand{font-size:23px}footer p{color:#d5c0c0}
-    .cart-panel{position:fixed;right:18px;bottom:18px;z-index:20;background:#fff;border:1px solid var(--line);box-shadow:0 10px 35px #382b2c20;padding:15px 18px;max-width:290px;display:none;font-size:12px}.cart-panel.show{display:block}.cart-panel strong{font:600 18px "Playfair Display",serif}.cart-panel button{margin-top:10px;background:var(--rose-dark);color:#fff;border:0;padding:9px 12px;cursor:pointer}
+    .cart-panel{position:fixed;right:18px;bottom:18px;z-index:20;background:#fff;border:1px solid var(--line);box-shadow:0 10px 35px #382b2c20;padding:18px;width:min(390px,calc(100vw - 28px));max-height:85vh;overflow:auto;display:none;font-size:12px}.cart-panel.show{display:block}.cart-panel>strong{font:600 20px "Playfair Display",serif}.cart-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.cart-line-name{flex:1;min-width:0}.qty-controls{display:flex;align-items:center;gap:7px}.qty-controls button,.remove-item{border:1px solid var(--line);background:#fff;padding:4px 8px;cursor:pointer;color:var(--ink)}.remove-item{color:#925861}.cart-total{font-weight:700;text-align:right;padding:13px 0;font-size:14px}
+    .checkout-form{border-top:1px solid var(--line);padding-top:14px;margin-top:8px}.checkout-form h3{font:600 18px "Playfair Display",serif;margin:0 0 12px}.checkout-form input,.checkout-form textarea{display:block;width:100%;border:1px solid var(--line);padding:11px 12px;margin:9px 0;outline:none;background:#fff;color:var(--ink);font-size:12px}.checkout-form textarea{min-height:75px;resize:vertical}.checkout-form input:focus,.checkout-form textarea:focus{border-color:var(--rose)}.payment-note{background:#f8f1ef;padding:10px;margin:10px 0;color:#72585b}.place-order{width:100%;border:0;background:var(--rose-dark);color:white;padding:13px;letter-spacing:1px;font-size:11px;cursor:pointer}.place-order:disabled{opacity:.6;cursor:wait}.close-cart{border:1px solid var(--line);background:white;padding:9px 14px;margin-top:10px;cursor:pointer}.order-message{line-height:1.6;margin:10px 0 0}.order-message.success{color:#276749}.order-message.error{color:#a33}
     @media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-image{height:220px}.navlinks{gap:14px}}
     @media(max-width:620px){.nav{padding:12px 16px;min-height:66px}.brand{font-size:23px}.navlinks{display:none}.hero{padding:0 14px;margin-top:15px}.hero-inner{grid-template-columns:1fr}.hero-copy{padding:42px 27px 34px}.hero-art{min-height:230px}.hero-art:before{width:175px;height:220px}.hero-art:after{font-size:65px}.benefits{padding:0 14px;grid-template-columns:1fr;margin-bottom:40px}.section{padding:0 14px 50px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product-image{height:190px}.product-info{padding:11px}.product h3{font-size:15px}.description{font-size:10px}.search{width:100%}.toolbar{align-items:stretch}.filters{width:100%}.filter{padding:8px 10px}.section-head h2{font-size:30px}}
     @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.product-image{height:160px}.brand{font-size:21px}}
@@ -99,7 +100,22 @@ html = r'''<!DOCTYPE html>
   </main>
 
   <footer><div class="brand">Nayma's <span>Flow</span></div><p>Beauty Meets Elegance</p><p>© <span id="year"></span> Nayma's Flow. All rights reserved.</p></footer>
-  <div class="cart-panel" id="cartPanel" role="status"><strong>Your shopping bag</strong><div id="cartDetails">Your bag is empty.</div><button id="closeCart" type="button">Close</button></div>
+
+  <aside class="cart-panel" id="cartPanel" aria-label="Shopping bag">
+    <strong>Your Shopping Bag</strong>
+    <div id="cartDetails">Your bag is empty.</div>
+    <div class="cart-total" id="cartTotal">Total: ৳0</div>
+    <form class="checkout-form" id="checkoutForm">
+      <h3>Delivery Details</h3>
+      <input id="customerName" name="full_name" type="text" autocomplete="name" placeholder="Your Full Name" required maxlength="100">
+      <input id="customerPhone" name="phone" type="tel" autocomplete="tel" placeholder="Phone Number" required maxlength="25">
+      <textarea id="customerAddress" name="address" autocomplete="street-address" placeholder="Full Delivery Address" required maxlength="500"></textarea>
+      <div class="payment-note"><strong>Payment method:</strong> Cash on Delivery<br><small>Pay when your order is delivered.</small></div>
+      <button class="place-order" id="placeOrder" type="submit">PLACE ORDER</button>
+      <p class="order-message" id="orderMessage" role="status" aria-live="polite"></p>
+    </form>
+    <button class="close-cart" id="closeCart" type="button">Close</button>
+  </aside>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -114,6 +130,10 @@ html = r'''<!DOCTYPE html>
     const cartCount = document.getElementById("cartCount");
     const cartPanel = document.getElementById("cartPanel");
     const cartDetails = document.getElementById("cartDetails");
+    const cartTotal = document.getElementById("cartTotal");
+    const checkoutForm = document.getElementById("checkoutForm");
+    const orderMessage = document.getElementById("orderMessage");
+    const placeOrderButton = document.getElementById("placeOrder");
 
     let db = null;
     let products = [];
@@ -161,6 +181,30 @@ html = r'''<!DOCTYPE html>
       }).join("");
     }
 
+    function updateCart() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const total = cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+      cartCount.textContent = String(count);
+      cartTotal.textContent = "Total: " + money(total);
+
+      if (!cart.length) {
+        cartDetails.textContent = "Your bag is empty.";
+        return;
+      }
+
+      cartDetails.innerHTML = cart.map(function (item) {
+        return '<div class="cart-line">' +
+          '<div class="cart-line-name"><strong>' + escapeHTML(item.name) + '</strong><br>' + money(item.price) + ' each</div>' +
+          '<div class="qty-controls">' +
+          '<button type="button" data-qty="' + escapeHTML(item.id) + '" data-change="-1" aria-label="Decrease quantity">−</button>' +
+          '<span>' + item.quantity + '</span>' +
+          '<button type="button" data-qty="' + escapeHTML(item.id) + '" data-change="1" aria-label="Increase quantity">+</button>' +
+          '</div>' +
+          '<button class="remove-item" type="button" data-remove="' + escapeHTML(item.id) + '">Remove</button>' +
+          '</div>';
+      }).join("");
+    }
+
     async function loadProducts() {
       grid.innerHTML = '<div class="state"><h3>Loading Collection</h3>Please wait while we bring you our products...</div>';
 
@@ -169,8 +213,7 @@ html = r'''<!DOCTYPE html>
           throw new Error("Supabase library did not load. Check your internet connection.");
         }
 
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        db = client;
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const result = await db
           .from("products")
@@ -209,22 +252,121 @@ html = r'''<!DOCTYPE html>
         return String(item.id) === button.dataset.add;
       });
       if (!product) return;
-      cart.push(product);
-      cartCount.textContent = String(cart.length);
-      cartDetails.textContent = cart.map(function (item) {
-        return item.name + " — " + money(item.price);
-      }).join(" | ");
+
+      const existing = cart.find(item => String(item.id) === String(product.id));
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({...product, quantity: 1});
+      }
+
+      orderMessage.textContent = "";
+      orderMessage.className = "order-message";
+      updateCart();
       cartPanel.classList.add("show");
+    });
+
+    cartDetails.addEventListener("click", function (event) {
+      const qtyButton = event.target.closest("button[data-qty]");
+      const removeButton = event.target.closest("button[data-remove]");
+
+      if (qtyButton) {
+        const item = cart.find(item => String(item.id) === qtyButton.dataset.qty);
+        if (!item) return;
+        item.quantity += Number(qtyButton.dataset.change);
+        if (item.quantity <= 0) {
+          cart.splice(cart.indexOf(item), 1);
+        } else if (item.quantity > 20) {
+          item.quantity = 20;
+        }
+        updateCart();
+      }
+
+      if (removeButton) {
+        const index = cart.findIndex(item => String(item.id) === removeButton.dataset.remove);
+        if (index !== -1) cart.splice(index, 1);
+        updateCart();
+      }
     });
 
     document.getElementById("cartButton").addEventListener("click", function () {
       cartPanel.classList.toggle("show");
     });
+
     document.getElementById("closeCart").addEventListener("click", function () {
       cartPanel.classList.remove("show");
     });
-    document.getElementById("year").textContent = String(new Date().getFullYear());
 
+    checkoutForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (!cart.length) {
+        orderMessage.textContent = "Your shopping bag is empty. Add a product first.";
+        orderMessage.className = "order-message error";
+        return;
+      }
+
+      if (!db) {
+        orderMessage.textContent = "Store connection is not ready. Please refresh and try again.";
+        orderMessage.className = "order-message error";
+        return;
+      }
+
+      const fullName = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const address = document.getElementById("customerAddress").value.trim();
+
+      if (!fullName || !phone || !address) {
+        orderMessage.textContent = "Please fill in your name, phone number and address.";
+        orderMessage.className = "order-message error";
+        return;
+      }
+
+      placeOrderButton.disabled = true;
+      placeOrderButton.textContent = "PLACING ORDER...";
+      orderMessage.textContent = "Submitting your order securely...";
+      orderMessage.className = "order-message";
+
+      try {
+        const orderItems = cart.map(item => ({
+          id: item.id,
+          quantity: item.quantity
+        }));
+
+        const result = await db.rpc("place_customer_order", {
+          p_full_name: fullName,
+          p_phone: phone,
+          p_address: address,
+          p_items: orderItems
+        });
+
+        if (result.error) throw result.error;
+
+        const response = result.data;
+        if (!response || response.success !== true || !response.order_id) {
+          throw new Error("The order could not be confirmed. Please contact the store before trying again.");
+        }
+
+        const orderId = response.order_id;
+        const orderTotal = response.total;
+
+        cart.length = 0;
+        updateCart();
+        checkoutForm.reset();
+        orderMessage.textContent = "Order placed successfully! Your Order ID is #" + orderId + ". Total: " + money(orderTotal) + ". Payment: Cash on Delivery.";
+        orderMessage.className = "order-message success";
+      } catch (error) {
+        console.error("Order submission error:", error);
+        orderMessage.textContent = error.message || "Could not place your order. Please try again.";
+        orderMessage.className = "order-message error";
+      } finally {
+        placeOrderButton.disabled = false;
+        placeOrderButton.textContent = "PLACE ORDER";
+      }
+    });
+
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+    updateCart();
     loadProducts();
   </script>
 </body>
@@ -233,4 +375,4 @@ html = r'''<!DOCTYPE html>
 
 path = Path("/mnt/data/index.html")
 path.write_text(html, encoding="utf-8")
-print(f"Created {path} ({path.stat().st_size:,} bytes)")
+print(f"Created complete updated storefront: {path.name} ({path.stat().st_size:,} bytes)")
