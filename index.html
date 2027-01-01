@@ -15,10 +15,16 @@
 
 <style>
 :root{
---bg:#faf8f5;--white:#fff;--pink:#ead5d1;
---rose:#ad7774;--gold:#b99a72;--text:#302824;
---muted:#89817b;--line:#eae5df;--soft:#f3eeea;
---shadow:0 12px 40px rgba(54,39,32,.06)
+--bg:#faf8f5;
+--white:#fff;
+--pink:#ead5d1;
+--rose:#ad7774;
+--gold:#b99a72;
+--text:#302824;
+--muted:#89817b;
+--line:#eae5df;
+--soft:#f3eeea;
+--shadow:0 12px 40px rgba(54,39,32,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -126,7 +132,6 @@ a{text-decoration:none;color:inherit}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .mobile-menu{display:none}
 
-/* LARGE PRODUCT DETAILS */
 .details-overlay{position:fixed;inset:0;background:rgba(25,20,18,.72);z-index:110;display:none;align-items:center;justify-content:center;padding:20px}
 .details-overlay.show{display:flex}
 .details-box{width:min(1050px,96vw);background:white;display:grid;grid-template-columns:1.15fr .85fr;position:relative;max-height:92vh;overflow:auto;box-shadow:0 25px 80px rgba(0,0,0,.25)}
@@ -142,6 +147,7 @@ a{text-decoration:none;color:inherit}
 .quantity-control span{font-weight:600;min-width:15px;text-align:center}
 .details-add{width:100%;margin-top:10px}
 .details-add:disabled{opacity:.5;cursor:not-allowed}
+
 @media(max-width:650px){
 .details-overlay{padding:10px}
 .details-box{grid-template-columns:1fr;width:100%;max-height:94vh}
@@ -149,7 +155,6 @@ a{text-decoration:none;color:inherit}
 .details-content{padding:25px}
 .details-content h2{font-size:28px}
 }
-
 @media(max-width:900px){
 .header{padding:0 4%}
 .nav{gap:15px}
@@ -241,7 +246,10 @@ a{text-decoration:none;color:inherit}
 <button class="category-btn" data-category="accessories">Accessories</button>
 </div>
 <div class="toolbar">
-<div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search your favourite products..."></div>
+<div class="search-wrap">
+<span>⌕</span>
+<input id="searchInput" type="search" placeholder="Search your favourite products...">
+</div>
 <select id="sortSelect">
 <option value="newest">Sort: Newest</option>
 <option value="low">Price: Low to High</option>
@@ -269,7 +277,7 @@ a{text-decoration:none;color:inherit}
 <h2>A note from us.</h2>
 <p>Get updates about new arrivals and beautiful finds.</p>
 <form class="newsletter-form" onsubmit="subscribe(event)">
-<input type="email" placeholder="Your email address" required>
+<input type="email" id="newsletterEmail" name="email" autocomplete="email" placeholder="Your email address" required>
 <button type="submit">Subscribe →</button>
 </form>
 </section>
@@ -281,15 +289,24 @@ a{text-decoration:none;color:inherit}
 <a href="#" class="logo">Nayma's <span>Flow.</span></a>
 <p>Beauty Meets Elegance. A thoughtfully curated destination for your everyday beauty essentials.</p>
 </div>
-<div><h4>Explore</h4><div class="footer-links"><a href="#home">Home</a><a href="#shop">Shop All</a><a href="#about">Our Story</a></div></div>
-<div><h4>Information</h4><div class="footer-links"><a href="#contact">Contact</a><a href="#contact">Customer Support</a><a href="#shop">Collections</a></div></div>
+<div>
+<h4>Explore</h4>
+<div class="footer-links"><a href="#home">Home</a><a href="#shop">Shop All</a><a href="#about">Our Story</a></div>
+</div>
+<div>
+<h4>Information</h4>
+<div class="footer-links"><a href="#contact">Contact</a><a href="#contact">Customer Support</a><a href="#shop">Collections</a></div>
+</div>
 </div>
 <div class="footer-bottom">© 2027 NAYMA'S FLOW. BEAUTY MEETS ELEGANCE.</div>
 </footer>
 
 <div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer">
-<div class="drawer-head"><h3 id="drawerTitle">Your Bag</h3><button class="close-btn" onclick="closeDrawer()">×</button></div>
+<div class="drawer-head">
+<h3 id="drawerTitle">Your Bag</h3>
+<button class="close-btn" onclick="closeDrawer()">×</button>
+</div>
 <div id="drawerContent"></div>
 </aside>
 
@@ -316,52 +333,67 @@ a{text-decoration:none;color:inherit}
 <div class="toast" id="toast"></div>
 
 <script>
-const SUPABASE_URL="https://trowzkxukojplggblvqk.supabase.co";
-const SUPABASE_KEY="sb_publishable_fITh7IeFQliuj29aJDHv2Q_4aYDG1xp";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = "https://trowzkxukojplggblvqk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fITh7IeFQliuj29aJDHv2Q_4aYDG1xp";
 
-let products=[];
-let activeCategory="all";
-let searchTerm="";
-let selectedProduct=null;
-let detailsQty=1;
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let cart=JSON.parse(localStorage.getItem("naymas_cart")||"[]");
-let wishlist=JSON.parse(localStorage.getItem("naymas_wishlist")||"[]");
-const grid=document.getElementById("productGrid");
+let products = [];
+let activeCategory = "all";
+let searchTerm = "";
+let selectedProduct = null;
+let detailsQty = 1;
 
-function money(value){return "৳"+Number(value||0).toLocaleString("en-BD")}
+let cart = JSON.parse(localStorage.getItem("naymas_cart") || "[]");
+let wishlist = JSON.parse(localStorage.getItem("naymas_wishlist") || "[]");
+
+const grid = document.getElementById("productGrid");
+
+function money(value){
+  return "৳" + Number(value || 0).toLocaleString("en-BD");
+}
 
 function saveData(){
-localStorage.setItem("naymas_cart",JSON.stringify(cart));
-localStorage.setItem("naymas_wishlist",JSON.stringify(wishlist));
-updateCount();
+  localStorage.setItem("naymas_cart", JSON.stringify(cart));
+  localStorage.setItem("naymas_wishlist", JSON.stringify(wishlist));
+  updateCount();
 }
 
 function updateCount(){
-document.getElementById("cartCount").textContent=cart.reduce((sum,item)=>sum+Number(item.quantity),0);
+  document.getElementById("cartCount").textContent =
+    cart.reduce((sum, item) => sum + Number(item.quantity), 0);
 }
 
 function notify(message){
-const toast=document.getElementById("toast");
-toast.textContent=message;
-toast.classList.add("show");
-clearTimeout(window.toastTimer);
-window.toastTimer=setTimeout(()=>toast.classList.remove("show"),2300);
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2300);
 }
 
 function safeImage(url){
-if(!url)return "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80";
-return String(url).replace(/"/g,"%22");
+  if(!url){
+    return "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80";
+  }
+  return String(url).replace(/"/g, "%22");
 }
 
 function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"
-}[char]));
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
 }
 
-async function async function loadProducts(){
+/* LOAD PRODUCTS FROM SUPABASE */
+async function loadProducts(){
   grid.innerHTML = '<div class="empty-state"><h3>Loading Collection</h3><p>Please wait...</p></div>';
 
   try {
@@ -371,282 +403,339 @@ async function async function loadProducts(){
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
-    if (error) throw error;
+    if(error) throw error;
 
     products = data || [];
     renderProducts();
 
-  } catch (error) {
+  } catch(error) {
     console.error("Product loading error:", error);
     grid.innerHTML = '<div class="empty-state"><h3>Collection unavailable</h3><p>Please refresh and try again.</p></div>';
   }
-}{
-grid.innerHTML='<div class="empty-state"><h3>Loading Collection</h3><p>Please wait...</p></div>';
-
-const {data,error}=await db.from("products")
-.select("id,name,description,price,category,image_url,stock,is_active,created_at")
-.eq("is_active",true)
-.order("created_at",{ascending:false});
-
-if(error){
-console.error(error);
-grid.innerHTML='<div class="empty-state"><h3>Collection unavailable</h3><p>Please check the product access settings in Supabase.</p></div>';
-return;
-}
-products=data||[];
-renderProducts();
 }
 
+/* DISPLAY PRODUCTS */
 function renderProducts(){
-let list=[...products];
+  let list = [...products];
 
-if(activeCategory!=="all"){
-list=list.filter(p=>String(p.category||"").toLowerCase().includes(activeCategory));
-}
+  if(activeCategory !== "all"){
+    list = list.filter(p =>
+      String(p.category || "").toLowerCase().includes(activeCategory)
+    );
+  }
 
-if(searchTerm){
-list=list.filter(p=>(`${p.name} ${p.description||""} ${p.category||""}`).toLowerCase().includes(searchTerm));
-}
+  if(searchTerm){
+    list = list.filter(p =>
+      (`${p.name} ${p.description || ""} ${p.category || ""}`)
+        .toLowerCase()
+        .includes(searchTerm)
+    );
+  }
 
-const sort=document.getElementById("sortSelect").value;
-if(sort==="low")list.sort((a,b)=>Number(a.price)-Number(b.price));
-if(sort==="high")list.sort((a,b)=>Number(b.price)-Number(a.price));
-if(sort==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
+  const sort = document.getElementById("sortSelect").value;
 
-if(!list.length){
-grid.innerHTML='<div class="empty-state"><h3>No products found</h3><p>Try another category or search term.</p></div>';
-return;
-}
+  if(sort === "low"){
+    list.sort((a,b) => Number(a.price) - Number(b.price));
+  }
 
-grid.innerHTML=list.map(p=>`
-<article class="product-card">
-<div class="product-image" onclick="openProductDetails(${Number(p.id)})">
-<img src="${safeImage(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy"
-onerror="this.src='https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80'">
-<button class="wish-btn ${wishlist.includes(p.id)?"selected":""}"
-onclick="event.stopPropagation();toggleWishlist(${Number(p.id)})">
-${wishlist.includes(p.id)?"♥":"♡"}
-</button>
-</div>
-<div class="product-info">
-<div class="product-category">${escapeHTML(p.category||"Collection")}</div>
-<h3 class="product-name" onclick="openProductDetails(${Number(p.id)})">${escapeHTML(p.name)}</h3>
-<p class="product-description">${escapeHTML(p.description||"A beautiful everyday essential.")}</p>
-<div class="product-bottom">
-<span class="product-price">${money(p.price)}</span>
-<button class="add-btn" onclick="addToCart(${Number(p.id)})">Add to Bag</button>
-</div>
-</div>
-</article>`).join("");
+  if(sort === "high"){
+    list.sort((a,b) => Number(b.price) - Number(a.price));
+  }
+
+  if(sort === "az"){
+    list.sort((a,b) => a.name.localeCompare(b.name));
+  }
+
+  if(!list.length){
+    grid.innerHTML = '<div class="empty-state"><h3>No products found</h3><p>Try another category or search term.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => `
+    <article class="product-card">
+      <div class="product-image" onclick="openProductDetails(${Number(p.id)})">
+        <img
+          src="${safeImage(p.image_url)}"
+          alt="${escapeHTML(p.name)}"
+          loading="lazy"
+          onerror="this.src='https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=700&q=80'"
+        >
+        <button
+          class="wish-btn ${wishlist.includes(p.id) ? "selected" : ""}"
+          onclick="event.stopPropagation();toggleWishlist(${Number(p.id)})"
+        >
+          ${wishlist.includes(p.id) ? "♥" : "♡"}
+        </button>
+      </div>
+
+      <div class="product-info">
+        <div class="product-category">${escapeHTML(p.category || "Collection")}</div>
+        <h3 class="product-name" onclick="openProductDetails(${Number(p.id)})">${escapeHTML(p.name)}</h3>
+        <p class="product-description">${escapeHTML(p.description || "A beautiful everyday essential.")}</p>
+
+        <div class="product-bottom">
+          <span class="product-price">${money(p.price)}</span>
+          <button class="add-btn" onclick="addToCart(${Number(p.id)})">Add to Bag</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
 }
 
 /* PRODUCT DETAILS */
 function openProductDetails(id){
-selectedProduct=products.find(p=>Number(p.id)===Number(id));
-if(!selectedProduct)return;
+  selectedProduct = products.find(p => Number(p.id) === Number(id));
 
-detailsQty=1;
-const stock=Number(selectedProduct.stock||0);
+  if(!selectedProduct) return;
 
-document.getElementById("detailsImage").src=safeImage(selectedProduct.image_url);
-document.getElementById("detailsName").textContent=selectedProduct.name;
-document.getElementById("detailsCategory").textContent=selectedProduct.category||"Collection";
-document.getElementById("detailsPrice").textContent=money(selectedProduct.price);
-document.getElementById("detailsDescription").textContent=selectedProduct.description||"A beautiful everyday essential.";
-document.getElementById("detailsStock").textContent=stock>0?"Available Stock: "+stock:"Currently Out of Stock";
-document.getElementById("detailsQty").textContent=detailsQty;
+  detailsQty = 1;
+  const stock = Number(selectedProduct.stock || 0);
 
-const btn=document.getElementById("detailsAddButton");
-btn.disabled=stock<=0;
-btn.textContent=stock>0?"ADD TO BAG":"OUT OF STOCK";
+  document.getElementById("detailsImage").src = safeImage(selectedProduct.image_url);
+  document.getElementById("detailsName").textContent = selectedProduct.name;
+  document.getElementById("detailsCategory").textContent = selectedProduct.category || "Collection";
+  document.getElementById("detailsPrice").textContent = money(selectedProduct.price);
+  document.getElementById("detailsDescription").textContent =
+    selectedProduct.description || "A beautiful everyday essential.";
 
-document.getElementById("detailsOverlay").classList.add("show");
-document.body.style.overflow="hidden";
+  document.getElementById("detailsStock").textContent =
+    stock > 0 ? "Available Stock: " + stock : "Currently Out of Stock";
+
+  document.getElementById("detailsQty").textContent = detailsQty;
+
+  const btn = document.getElementById("detailsAddButton");
+  btn.disabled = stock <= 0;
+  btn.textContent = stock > 0 ? "ADD TO BAG" : "OUT OF STOCK";
+
+  document.getElementById("detailsOverlay").classList.add("show");
+  document.body.style.overflow = "hidden";
 }
 
 function closeProductDetails(){
-document.getElementById("detailsOverlay").classList.remove("show");
-document.body.style.overflow="";
-selectedProduct=null;
+  document.getElementById("detailsOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+  selectedProduct = null;
 }
 
 function changeDetailsQty(amount){
-if(!selectedProduct)return;
-const stock=Number(selectedProduct.stock||0);
-if(stock<=0)return;
-detailsQty=Math.max(1,Math.min(stock,detailsQty+amount));
-document.getElementById("detailsQty").textContent=detailsQty;
+  if(!selectedProduct) return;
+
+  const stock = Number(selectedProduct.stock || 0);
+  if(stock <= 0) return;
+
+  detailsQty = Math.max(1, Math.min(stock, detailsQty + amount));
+  document.getElementById("detailsQty").textContent = detailsQty;
 }
 
 function addDetailsToCart(){
-if(!selectedProduct)return;
-const stock=Number(selectedProduct.stock||0);
-if(stock<=0){notify("This product is out of stock");return;}
+  if(!selectedProduct) return;
 
-const existing=cart.find(item=>Number(item.id)===Number(selectedProduct.id));
-const currentQty=existing?Number(existing.quantity):0;
+  const stock = Number(selectedProduct.stock || 0);
 
-if(currentQty+detailsQty>stock){
-notify("Not enough stock available");
-return;
-}
+  if(stock <= 0){
+    notify("This product is out of stock");
+    return;
+  }
 
-if(existing)existing.quantity+=detailsQty;
-else cart.push({
-id:selectedProduct.id,
-name:selectedProduct.name,
-price:selectedProduct.price,
-image_url:selectedProduct.image_url,
-quantity:detailsQty
-});
+  const existing = cart.find(item =>
+    Number(item.id) === Number(selectedProduct.id)
+  );
 
-saveData();
-closeProductDetails();
-notify("Added to your bag");
+  const currentQty = existing ? Number(existing.quantity) : 0;
+
+  if(currentQty + detailsQty > stock){
+    notify("Not enough stock available");
+    return;
+  }
+
+  if(existing){
+    existing.quantity += detailsQty;
+  }else{
+    cart.push({
+      id: selectedProduct.id,
+      name: selectedProduct.name,
+      price: selectedProduct.price,
+      image_url: selectedProduct.image_url,
+      quantity: detailsQty
+    });
+  }
+
+  saveData();
+  closeProductDetails();
+  notify("Added to your bag");
 }
 
 function addToCart(id){
-const product=products.find(p=>Number(p.id)===Number(id));
-if(!product)return;
+  const product = products.find(p => Number(p.id) === Number(id));
+  if(!product) return;
 
-const stock=Number(product.stock||0);
-const existing=cart.find(item=>Number(item.id)===Number(id));
-const currentQty=existing?Number(existing.quantity):0;
+  const stock = Number(product.stock || 0);
+  const existing = cart.find(item => Number(item.id) === Number(id));
+  const currentQty = existing ? Number(existing.quantity) : 0;
 
-if(currentQty+1>stock){
-notify(stock<=0?"This product is out of stock":"Not enough stock available");
-return;
+  if(currentQty + 1 > stock){
+    notify(stock <= 0 ? "This product is out of stock" : "Not enough stock available");
+    return;
+  }
+
+  if(existing){
+    existing.quantity++;
+  }else{
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image_url: product.image_url,
+      quantity: 1
+    });
+  }
+
+  saveData();
+  notify("Added to your bag");
 }
 
-if(existing)existing.quantity++;
-else cart.push({
-id:product.id,name:product.name,price:product.price,
-image_url:product.image_url,quantity:1
-});
-
-saveData();
-notify("Added to your bag");
-}
-
+/* WISHLIST */
 function toggleWishlist(id){
-if(wishlist.includes(id)){
-wishlist=wishlist.filter(x=>x!==id);
-notify("Removed from wishlist");
-}else{
-wishlist.push(id);
-notify("Added to wishlist");
-}
-saveData();
-renderProducts();
+  if(wishlist.includes(id)){
+    wishlist = wishlist.filter(x => x !== id);
+    notify("Removed from wishlist");
+  }else{
+    wishlist.push(id);
+    notify("Added to wishlist");
+  }
+
+  saveData();
+  renderProducts();
 }
 
+/* CART AND DRAWER */
 function openDrawer(type){
-const drawer=document.getElementById("drawer");
-drawer.classList.add("open");
-document.getElementById("overlay").classList.add("show");
+  const drawer = document.getElementById("drawer");
 
-if(type==="wishlist"){
-document.getElementById("drawerTitle").textContent="Your Wishlist";
-renderWishlist();
-}else{
-document.getElementById("drawerTitle").textContent="Your Shopping Bag";
-renderCart();
-}
+  drawer.classList.add("open");
+  document.getElementById("overlay").classList.add("show");
+
+  if(type === "wishlist"){
+    document.getElementById("drawerTitle").textContent = "Your Wishlist";
+    renderWishlist();
+  }else{
+    document.getElementById("drawerTitle").textContent = "Your Shopping Bag";
+    renderCart();
+  }
 }
 
 function closeDrawer(){
-document.getElementById("drawer").classList.remove("open");
-document.getElementById("overlay").classList.remove("show");
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
 }
 
 function renderCart(){
-const content=document.getElementById("drawerContent");
-if(!cart.length){
-content.innerHTML='<div class="empty-state"><h3>Your bag is empty</h3><p>Discover something beautiful.</p></div>';
-return;
-}
+  const content = document.getElementById("drawerContent");
 
-content.innerHTML=cart.map(item=>`
-<div class="cart-item">
-<img src="${safeImage(item.image_url)}" alt="">
-<div>
-<h4>${escapeHTML(item.name)}</h4>
-<p>${money(item.price)} × ${item.quantity}</p>
-<button class="remove-btn" onclick="removeCart(${Number(item.id)})">REMOVE</button>
-</div>
-</div>`).join("")+`
-<div class="cart-total">
-<span>Subtotal</span>
-<span>${money(cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0))}</span>
-</div>
-<p class="drawer-note">Your shopping bag is saved on this device. Online checkout and order submission have not been connected yet.</p>`;
+  if(!cart.length){
+    content.innerHTML = '<div class="empty-state"><h3>Your bag is empty</h3><p>Discover something beautiful.</p></div>';
+    return;
+  }
+
+  content.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img src="${safeImage(item.image_url)}" alt="">
+      <div>
+        <h4>${escapeHTML(item.name)}</h4>
+        <p>${money(item.price)} × ${item.quantity}</p>
+        <button class="remove-btn" onclick="removeCart(${Number(item.id)})">REMOVE</button>
+      </div>
+    </div>
+  `).join("") + `
+    <div class="cart-total">
+      <span>Subtotal</span>
+      <span>${money(cart.reduce((sum,item) => sum + Number(item.price) * Number(item.quantity), 0))}</span>
+    </div>
+    <p class="drawer-note">Your shopping bag is saved on this device. Online checkout and order submission have not been connected yet.</p>
+  `;
 }
 
 function removeCart(id){
-cart=cart.filter(item=>Number(item.id)!==Number(id));
-saveData();
-renderCart();
+  cart = cart.filter(item => Number(item.id) !== Number(id));
+  saveData();
+  renderCart();
 }
 
 function renderWishlist(){
-const content=document.getElementById("drawerContent");
-const items=products.filter(p=>wishlist.includes(p.id));
+  const content = document.getElementById("drawerContent");
+  const items = products.filter(p => wishlist.includes(p.id));
 
-if(!items.length){
-content.innerHTML='<div class="empty-state"><h3>No saved favourites</h3><p>Your favourite pieces will appear here.</p></div>';
-return;
+  if(!items.length){
+    content.innerHTML = '<div class="empty-state"><h3>No saved favourites</h3><p>Your favourite pieces will appear here.</p></div>';
+    return;
+  }
+
+  content.innerHTML = items.map(p => `
+    <div class="cart-item">
+      <img src="${safeImage(p.image_url)}" alt="">
+      <div>
+        <h4>${escapeHTML(p.name)}</h4>
+        <p>${money(p.price)}</p>
+        <button class="remove-btn" onclick="toggleWishlist(${Number(p.id)});renderWishlist()">REMOVE</button>
+      </div>
+    </div>
+  `).join("");
 }
 
-content.innerHTML=items.map(p=>`
-<div class="cart-item">
-<img src="${safeImage(p.image_url)}" alt="">
-<div>
-<h4>${escapeHTML(p.name)}</h4>
-<p>${money(p.price)}</p>
-<button class="remove-btn" onclick="toggleWishlist(${Number(p.id)});renderWishlist()">REMOVE</button>
-</div>
-</div>`).join("");
-}
-
+/* MOBILE MENU */
 function toggleMenu(){
-document.getElementById("nav").classList.toggle("show");
+  document.getElementById("nav").classList.toggle("show");
 }
 
-document.getElementById("searchInput").addEventListener("input",event=>{
-searchTerm=event.target.value.toLowerCase().trim();
-renderProducts();
+/* SEARCH */
+document.getElementById("searchInput").addEventListener("input", event => {
+  searchTerm = event.target.value.toLowerCase().trim();
+  renderProducts();
 });
 
-document.getElementById("sortSelect").addEventListener("change",renderProducts);
+/* SORT */
+document.getElementById("sortSelect").addEventListener("change", renderProducts);
 
-document.getElementById("categories").addEventListener("click",event=>{
-const button=event.target.closest(".category-btn");
-if(!button)return;
-document.querySelectorAll(".category-btn").forEach(btn=>btn.classList.remove("active"));
-button.classList.add("active");
-activeCategory=button.dataset.category;
-renderProducts();
+/* CATEGORY FILTER */
+document.getElementById("categories").addEventListener("click", event => {
+  const button = event.target.closest(".category-btn");
+  if(!button) return;
+
+  document.querySelectorAll(".category-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+  activeCategory = button.dataset.category;
+  renderProducts();
 });
 
-document.querySelectorAll(".nav a").forEach(link=>{
-link.addEventListener("click",()=>document.getElementById("nav").classList.remove("show"));
+/* CLOSE MOBILE MENU AFTER CLICK */
+document.querySelectorAll(".nav a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("nav").classList.remove("show");
+  });
 });
 
+/* NEWSLETTER */
 function subscribe(event){
-event.preventDefault();
-notify("Thank you for your interest!");
-event.target.reset();
+  event.preventDefault();
+  notify("Thank you for your interest!");
+  event.target.reset();
 }
 
-document.addEventListener("keydown",event=>{
-if(event.key==="Escape"){
-closeProductDetails();
-closeDrawer();
-}
+/* ESCAPE KEY */
+document.addEventListener("keydown", event => {
+  if(event.key === "Escape"){
+    closeProductDetails();
+    closeDrawer();
+  }
 });
 
+/* START WEBSITE */
 updateCount();
 loadProducts();
 </script>
+
 </body>
 </html>
