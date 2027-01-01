@@ -4,100 +4,277 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fbf5f4">
 <title>Admin Dashboard | Nayma's Flow</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fbf5f4;color:#49363a;font-family:Arial,sans-serif}
-.admin-wrap{max-width:1200px;margin:30px auto;padding:18px}
-.admin-card{background:white;padding:22px;border-radius:15px;box-shadow:0 5px 25px #0000000c;margin-bottom:20px}
+
+body{
+ margin:0;
+ background:#fbf5f4;
+ color:#49363a;
+ font-family:Arial,sans-serif;
+}
+
+.admin-wrap{
+ max-width:1300px;
+ margin:30px auto;
+ padding:18px;
+}
+
+.admin-card{
+ background:white;
+ padding:22px;
+ border-radius:15px;
+ box-shadow:0 5px 25px #0000000c;
+ margin-bottom:20px;
+}
+
 h1,h2{color:#9b596e}
-.admin-input{width:100%;padding:13px;margin:8px 0;border:1px solid #ead5dd;border-radius:9px}
-.admin-btn{background:#a95f78;color:white;border:0;padding:11px 17px;border-radius:8px;cursor:pointer}
+
+.admin-input{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #ead5dd;
+ border-radius:9px;
+ font:inherit;
+}
+
+.admin-btn{
+ background:#a95f78;
+ color:white;
+ border:0;
+ padding:11px 17px;
+ border-radius:8px;
+ cursor:pointer;
+}
+
 .admin-btn:hover{background:#85475e}
-.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.admin-stat{background:#fff0f5;padding:18px;border-radius:12px}
+
+.admin-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:15px;
+}
+
+.admin-stat{
+ background:#fff0f5;
+ padding:18px;
+ border-radius:12px;
+}
+
 #dashboard{display:none}
-.table-wrap{overflow-x:auto}
-.admin-table{width:100%;border-collapse:collapse;min-width:650px}
-.admin-table th,.admin-table td{padding:12px;border-bottom:1px solid #f0e2e7;text-align:left;font-size:13px}
-.status-select{padding:8px;border:1px solid #ead5dd;border-radius:7px;background:#fff}
-.order-items{color:#806d70;line-height:1.7;min-width:150px}
-.message{font-size:13px;color:#925861}
-@media(max-width:600px){.admin-wrap{padding:12px}.admin-card{padding:15px}}
+
+.table-wrap{
+ overflow-x:auto;
+ width:100%;
+}
+
+.admin-table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:950px;
+}
+
+.admin-table th,
+.admin-table td{
+ padding:13px;
+ border-bottom:1px solid #f0e2e7;
+ text-align:left;
+ font-size:13px;
+ vertical-align:top;
+}
+
+.admin-table th{
+ background:#fff0f5;
+ color:#85475e;
+ position:sticky;
+ top:0;
+}
+
+.admin-table td{
+ line-height:1.6;
+}
+
+.status-select{
+ padding:8px;
+ border:1px solid #ead5dd;
+ border-radius:7px;
+ background:#fff;
+}
+
+.message{
+ font-size:13px;
+ color:#925861;
+}
+
+.order-address{
+ min-width:190px;
+ max-width:260px;
+ overflow-wrap:anywhere;
+}
+
+.order-products{
+ min-width:160px;
+}
+
+small{color:#806d70}
+
+@media(max-width:600px){
+ .admin-wrap{padding:12px}
+ .admin-card{padding:15px}
+}
 </style>
 </head>
+
 <body>
+
 <main class="admin-wrap">
 
 <h1>Nayma's Flow — Admin</h1>
 <p>Beauty Meets Elegance</p>
 
 <section class="admin-card" id="loginBox">
+
 <h2>Admin Login</h2>
-<input class="admin-input" id="email" type="email" placeholder="Admin email" autocomplete="username">
-<input class="admin-input" id="password" type="password" placeholder="Password" autocomplete="current-password">
+
+<input class="admin-input" id="email"
+type="email" placeholder="Admin email"
+autocomplete="username">
+
+<input class="admin-input" id="password"
+type="password" placeholder="Password"
+autocomplete="current-password">
+
 <button class="admin-btn" id="loginBtn">Login</button>
+
 <p id="loginMessage" class="message"></p>
+
 <a href="index.html">Back to Store</a>
+
 </section>
 
 <section id="dashboard">
 
 <div class="admin-card">
+
 <h2>Welcome to Admin Dashboard</h2>
+
 <p id="adminEmail"></p>
+
 <button class="admin-btn" id="logoutBtn">Logout</button>
+
 </div>
 
 <div class="admin-grid">
-<div class="admin-stat"><h3>Total Products</h3><h2 id="productCount">0</h2></div>
-<div class="admin-stat"><h3>Total Orders</h3><h2 id="orderCount">0</h2></div>
+
+<div class="admin-stat">
+<h3>Total Products</h3>
+<h2 id="productCount">0</h2>
+</div>
+
+<div class="admin-stat">
+<h3>Total Orders</h3>
+<h2 id="orderCount">0</h2>
+</div>
+
 </div>
 
 <div class="admin-card">
+
 <h2>Add New Product</h2>
-<input class="admin-input" id="pName" placeholder="Product name">
-<input class="admin-input" id="pPrice" type="number" min="0" placeholder="Price (৳)">
-<input class="admin-input" id="pCategory" placeholder="Category">
-<input class="admin-input" id="pImage" type="url" placeholder="Image URL">
-<input class="admin-input" id="pStock" type="number" min="0" placeholder="Stock">
-<textarea class="admin-input" id="pDescription" placeholder="Description"></textarea>
-<button class="admin-btn" id="addProductBtn">Add Product</button>
+
+<input class="admin-input" id="pName"
+placeholder="Product name">
+
+<input class="admin-input" id="pPrice"
+type="number" min="0" placeholder="Price (৳)">
+
+<input class="admin-input" id="pCategory"
+placeholder="Category">
+
+<input class="admin-input" id="pImage"
+type="url" placeholder="Image URL">
+
+<input class="admin-input" id="pStock"
+type="number" min="0" placeholder="Stock">
+
+<textarea class="admin-input" id="pDescription"
+placeholder="Description"></textarea>
+
+<button class="admin-btn" id="addProductBtn">
+Add Product
+</button>
+
 <p id="productMessage" class="message"></p>
+
 </div>
 
 <div class="admin-card">
+
 <h2>Product Management</h2>
+
 <div class="table-wrap">
+
 <table class="admin-table">
-<thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+
+<thead>
+<tr>
+<th>Product</th>
+<th>Price</th>
+<th>Stock</th>
+<th>Action</th>
+</tr>
+</thead>
+
 <tbody id="productRows"></tbody>
+
 </table>
+
 </div>
 </div>
 
 <div class="admin-card">
+
 <h2>Order Management</h2>
+
 <p id="orderMessage" class="message"></p>
-<div class="table-wrap">
+
+<button class="admin-btn" id="refreshOrdersBtn">
+Refresh Orders
+</button>
+
+<div class="table-wrap" style="margin-top:15px">
+
 <table class="admin-table">
+
 <thead>
 <tr>
 <th>Order ID</th>
-<th>Customer</th>
-<th>Phone</th>
-<th>Address</th>
+<th>Customer Name</th>
+<th>Phone Number</th>
+<th>Full Address</th>
 <th>Products</th>
 <th>Total</th>
 <th>Date</th>
 <th>Status</th>
 </tr>
 </thead>
+
 <tbody id="orderRows">
-<tr><td colspan="8">Loading orders...</td></tr>
+
+<tr>
+<td colspan="8">Login to view orders.</td>
+</tr>
+
 </tbody>
+
 </table>
+
 </div>
 </div>
 
@@ -105,5 +282,6 @@ h1,h2{color:#9b596e}
 </main>
 
 <script src="admin.js"></script>
+
 </body>
 </html>
