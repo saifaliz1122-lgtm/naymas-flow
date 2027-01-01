@@ -361,7 +361,26 @@ return String(value??"").replace(/[&<>"']/g,char=>({
 }[char]));
 }
 
-async function loadProducts(){
+async function async function loadProducts(){
+  grid.innerHTML = '<div class="empty-state"><h3>Loading Collection</h3><p>Please wait...</p></div>';
+
+  try {
+    const { data, error } = await db
+      .from("products")
+      .select("id,name,description,price,category,image_url,stock,is_active,created_at")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    products = data || [];
+    renderProducts();
+
+  } catch (error) {
+    console.error("Product loading error:", error);
+    grid.innerHTML = '<div class="empty-state"><h3>Collection unavailable</h3><p>Please refresh and try again.</p></div>';
+  }
+}{
 grid.innerHTML='<div class="empty-state"><h3>Loading Collection</h3><p>Please wait...</p></div>';
 
 const {data,error}=await db.from("products")
