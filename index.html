@@ -4,229 +4,410 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f8edf0">
-<meta name="description" content="Nayma's Flow — Beauty Meets Elegance. Discover beauty, skincare and jewellery.">
-<title>Nayma's Flow — Beauty Meets Elegance</title>
+<meta name="theme-color" content="#f9f3f1">
+<meta name="description" content="Nayma's Flow - Beauty Meets Elegance. Discover luxury beauty, skincare and jewellery.">
+<title>Nayma's Flow | Beauty Meets Elegance</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root{
-  --bg:#fbf5f5;
-  --card:#fff;
-  --pink:#d99aa9;
-  --pink-dark:#bd788b;
-  --rose:#b98775;
-  --text:#382a2d;
-  --muted:#88777b;
-  --line:#f0e3e6;
-  --shadow:0 8px 28px rgba(100,50,65,.07);
+  --bg:#faf6f3;
+  --paper:#fffdfb;
+  --pink:#d7a0a8;
+  --rose:#ad777e;
+  --gold:#b99a73;
+  --ink:#352b2c;
+  --muted:#8e8180;
+  --line:#eee4df;
+  --soft:#f4e9e7;
+  --shadow:0 12px 35px rgba(74,46,43,.07);
 }
 [data-theme="dark"]{
-  --bg:#191416;
-  --card:#261e21;
-  --pink:#d99aa9;
-  --pink-dark:#bd788b;
-  --rose:#d5a28f;
-  --text:#f8eeee;
-  --muted:#b9a8ad;
-  --line:#3c3034;
-  --shadow:0 8px 28px rgba(0,0,0,.2);
+  --bg:#171415;
+  --paper:#241e1e;
+  --pink:#d7a0a8;
+  --rose:#d5a0a5;
+  --gold:#c8a77d;
+  --ink:#f7eeee;
+  --muted:#b8a7a5;
+  --line:#3a3030;
+  --soft:#342729;
+  --shadow:0 12px 35px rgba(0,0,0,.2);
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-  transition:.25s;
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  -webkit-font-smoothing:antialiased;
 }
 button,input,select{font:inherit}
 button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-.topbar{
-  background:#3d2b31;color:#fff;text-align:center;
-  padding:9px;font-size:12px;letter-spacing:1.5px;
+a{text-decoration:none;color:inherit}
+.announcement{
+  background:#443438;color:#f8eeeb;
+  text-align:center;padding:10px 15px;
+  font-size:10px;letter-spacing:2.4px;text-transform:uppercase;
 }
-header{
-  background:var(--card);border-bottom:1px solid var(--line);
-  position:sticky;top:0;z-index:10;
+.header{
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
 }
 .nav{
-  max-width:1200px;margin:auto;padding:17px 22px;
-  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  max-width:1320px;margin:auto;padding:18px 35px;
+  display:grid;grid-template-columns:1fr 2fr 1fr;
+  align-items:center;
 }
-.logo{font-family:Georgia,serif;font-size:25px;font-weight:bold;letter-spacing:-1px}
-.logo span{color:var(--pink-dark)}
-.nav-actions{display:flex;gap:9px;align-items:center}
-.nav-btn{
-  border:1px solid var(--line);background:var(--card);
-  color:var(--text);padding:10px 13px;border-radius:25px;
+.brand{
+  font-family:'Playfair Display',serif;
+  font-size:25px;letter-spacing:-.7px;
+  white-space:nowrap;
+}
+.brand span{color:var(--rose)}
+.nav-links{
+  display:flex;justify-content:center;gap:33px;
+  font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+}
+.nav-links a{transition:.2s}
+.nav-links a:hover{color:var(--rose)}
+.nav-right{display:flex;justify-content:flex-end;gap:9px}
+.icon-btn{
+  border:1px solid var(--line);background:transparent;
+  color:var(--ink);width:39px;height:39px;
+  border-radius:50%;font-size:16px;
 }
 .hero{
-  max-width:1200px;margin:28px auto;padding:65px 35px;
-  border-radius:18px;
-  background:linear-gradient(115deg,#f1dce1,#f9edf0 55%,#e9d3d0);
-  color:#49343a;overflow:hidden;
+  max-width:1320px;margin:24px auto 0;
+  min-height:540px;position:relative;overflow:hidden;
+  background:#ead9d4;
+  display:grid;grid-template-columns:1fr 1fr;
 }
-.hero small{letter-spacing:3px;text-transform:uppercase}
+.hero-copy{
+  padding:90px 8% 70px 12%;
+  display:flex;flex-direction:column;justify-content:center;
+  position:relative;z-index:1;
+}
+.eyebrow{
+  color:#997477;font-size:10px;letter-spacing:3px;
+  text-transform:uppercase;font-weight:600;
+}
 .hero h1{
-  font-family:Georgia,serif;font-size:clamp(35px,6vw,64px);
-  max-width:650px;line-height:1.08;margin:18px 0;
+  font-family:'Playfair Display',serif;
+  font-weight:400;font-size:clamp(43px,5.5vw,72px);
+  line-height:1.08;margin:22px 0;
+  color:#443437;max-width:570px;
 }
-.hero p{max-width:500px;line-height:1.8;color:#705c62}
-.primary{
-  border:0;background:#bd788b;color:white;
-  padding:13px 23px;border-radius:30px;font-weight:bold;
+.hero p{
+  color:#78696a;font-size:13px;line-height:2;
+  max-width:410px;margin:0 0 28px;
 }
-.section{max-width:1200px;margin:48px auto;padding:0 22px}
-.section-head{
+.hero-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:max-content;background:#9e7078;color:white;
+  padding:15px 27px;font-size:10px;
+  letter-spacing:2px;text-transform:uppercase;
+  border:1px solid #9e7078;transition:.25s;
+}
+.hero-btn:hover{background:#765158}
+.hero-image{
+  min-height:540px;
+  background:
+  linear-gradient(90deg,rgba(234,217,212,.2),transparent),
+  url('https://images.unsplash.com/photo-1547887538-e3a2f32cb1cc?auto=format&fit=crop&w=1200&q=85') center/cover;
+}
+.intro{
+  text-align:center;max-width:690px;
+  margin:90px auto 55px;padding:0 20px;
+}
+.intro h2,.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:37px;font-weight:400;margin:12px 0;
+}
+.intro p{
+  font-size:12px;line-height:2;color:var(--muted);
+}
+.shop{
+  max-width:1320px;margin:0 auto;padding:0 35px 75px;
+}
+.shop-head{
   display:flex;align-items:end;justify-content:space-between;
-  gap:15px;margin-bottom:20px;flex-wrap:wrap;
+  gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);
+  padding-bottom:20px;
 }
-.section-head h2{font-family:Georgia,serif;font-size:30px;margin:0}
-.section-head p{color:var(--muted);font-size:13px}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-.chip{
-  padding:10px 17px;border:1px solid var(--line);
-  border-radius:25px;background:var(--card);color:var(--text);
+.shop-head h2{
+  font-family:'Playfair Display',serif;
+  font-size:34px;font-weight:400;margin:0 0 8px;
 }
-.chip.active{background:var(--pink-dark);color:white;border-color:var(--pink-dark)}
-.tools{display:flex;gap:10px;flex-wrap:wrap}
-.tools input,.tools select{
-  border:1px solid var(--line);background:var(--card);
-  color:var(--text);padding:12px 15px;border-radius:25px;
-  outline:none;min-width:180px;
+.shop-head p{font-size:11px;color:var(--muted);margin:0}
+.shop-tools{display:flex;gap:9px;flex-wrap:wrap}
+.shop-tools input,.shop-tools select{
+  background:var(--paper);border:1px solid var(--line);
+  color:var(--ink);padding:12px 15px;font-size:11px;
+  outline:none;min-width:145px;
 }
-.grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;
+.categories{
+  display:flex;gap:23px;overflow-x:auto;
+  padding:24px 0;scrollbar-width:none;
 }
-.product{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:15px;overflow:hidden;box-shadow:var(--shadow);
+.categories::-webkit-scrollbar{display:none}
+.category{
+  background:none;border:0;color:var(--muted);
+  font-size:10px;letter-spacing:1.4px;
+  text-transform:uppercase;padding:0 0 8px;
+  white-space:nowrap;border-bottom:1px solid transparent;
+}
+.category.active{color:var(--rose);border-color:var(--rose)}
+.product-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:27px 19px;
+}
+.product-card{min-width:0}
+.product-image{
+  height:330px;background:var(--soft);
+  position:relative;overflow:hidden;
+}
+.product-image img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .55s ease;
+}
+.product-card:hover .product-image img{transform:scale(1.045)}
+.wish-btn{
+  position:absolute;right:13px;top:13px;
+  width:36px;height:36px;border-radius:50%;
+  border:0;background:#fffdfbdc;color:#795c5e;
+  font-size:19px;
+}
+.product-info{padding:15px 2px}
+.product-category{
+  color:var(--gold);font-size:9px;
+  text-transform:uppercase;letter-spacing:1.7px;
+}
+.product-name{
+  font-family:'Playfair Display',serif;
+  font-size:17px;font-weight:400;margin:8px 0;
+}
+.product-price{font-size:13px;color:var(--rose);font-weight:600}
+.stock-label{font-size:10px;color:var(--muted);margin-top:7px}
+.add-btn{
+  display:block;width:100%;margin-top:14px;
+  background:transparent;border:1px solid var(--rose);
+  color:var(--rose);padding:12px 10px;
+  font-size:9px;letter-spacing:1.8px;text-transform:uppercase;
   transition:.2s;
 }
-.product:hover{transform:translateY(-4px)}
-.product-img{
-  height:230px;background:#f5e9ec;position:relative;
-  display:flex;align-items:center;justify-content:center;
+.add-btn:hover{background:var(--rose);color:white}
+.add-btn:disabled{opacity:.45;cursor:not-allowed}
+.loading{
+  grid-column:1/-1;text-align:center;
+  padding:70px 15px;color:var(--muted);
+  font-family:'Playfair Display',serif;font-size:20px;
 }
-.product-img img{width:100%;height:100%;object-fit:cover}
-.no-image{font-family:Georgia,serif;color:#b98795;font-size:20px}
-.product-info{padding:15px}
-.product-info small{color:var(--muted)}
-.product-info h3{font-size:15px;margin:8px 0}
-.price{font-weight:bold;color:var(--pink-dark);font-size:17px}
-.product-buttons{display:flex;gap:8px;margin-top:13px}
-.product-buttons button{
-  flex:1;border:0;padding:10px;border-radius:20px;
-  background:var(--pink-dark);color:white;font-size:12px;
+.features{
+  background:var(--soft);padding:55px 30px;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:30px;text-align:center;
 }
-.product-buttons .wish{
-  flex:0 0 40px;background:var(--bg);color:var(--pink-dark);
-  border:1px solid var(--line);font-size:17px;
+.feature-symbol{font-size:24px;color:var(--rose)}
+.feature h3{
+  font-family:'Playfair Display',serif;
+  font-weight:400;font-size:18px;margin:13px 0 7px;
 }
-.status{text-align:center;padding:45px;color:var(--muted)}
-footer{
-  margin-top:70px;background:#3d2b31;color:#fff;
-  padding:38px 22px;text-align:center;
+.feature p{font-size:10px;color:var(--muted);line-height:1.8}
+.footer{
+  background:#443438;color:#f8eeeb;
+  padding:65px 30px 25px;text-align:center;
 }
-footer h2{font-family:Georgia,serif}
-footer p{color:#d7c4ca;font-size:13px}
+.footer-brand{
+  font-family:'Playfair Display',serif;font-size:31px;
+}
+.footer-brand span{color:#d8a5a6}
+.footer p{font-size:11px;color:#cbbabd;line-height:2}
+.footer-bottom{
+  margin-top:35px;padding-top:20px;
+  border-top:1px solid #655156;
+  font-size:9px;letter-spacing:1px;color:#cbbabd;
+}
 .overlay{
-  display:none;position:fixed;inset:0;background:#0008;
-  z-index:30;justify-content:flex-end;
+  display:none;position:fixed;inset:0;
+  background:#0008;z-index:50;
+  justify-content:flex-end;
 }
 .overlay.show{display:flex}
 .drawer{
-  width:min(440px,100%);height:100%;overflow:auto;
-  background:var(--card);padding:23px;color:var(--text);
+  width:min(440px,100%);height:100%;
+  overflow-y:auto;background:var(--paper);
+  padding:28px;color:var(--ink);
 }
-.drawer-head{display:flex;justify-content:space-between;align-items:center}
-.close{border:0;background:transparent;color:var(--text);font-size:25px}
-.cart-row{
-  display:flex;gap:12px;align-items:center;
-  border-bottom:1px solid var(--line);padding:14px 0;
+.drawer-header{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);padding-bottom:17px;
 }
-.cart-row img{width:65px;height:65px;object-fit:cover;border-radius:9px}
-.cart-row strong{font-size:14px}
-.cart-row button{border:0;background:none;color:var(--pink-dark)}
-.total{font-size:19px;font-weight:bold;margin:20px 0}
+.drawer-header h2{
+  font-family:'Playfair Display',serif;font-weight:400;
+}
+.close-btn{border:0;background:none;color:var(--ink);font-size:25px}
+.cart-item{
+  display:flex;align-items:center;gap:13px;
+  padding:16px 0;border-bottom:1px solid var(--line);
+}
+.cart-item img{width:65px;height:75px;object-fit:cover}
+.cart-item-info{flex:1}
+.cart-item-info strong{
+  font-family:'Playfair Display',serif;font-weight:400;
+}
+.cart-item-info small{display:block;color:var(--rose);margin-top:7px}
+.cart-item button{border:0;background:none;color:var(--rose)}
+.cart-total{font-size:17px;margin:25px 0;font-weight:600}
+.note{font-size:11px;line-height:1.8;color:var(--muted)}
 .toast{
-  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
-  background:#3d2b31;color:white;padding:12px 20px;
-  border-radius:25px;z-index:50;display:none;
+  display:none;position:fixed;bottom:25px;left:50%;
+  transform:translateX(-50%);background:#443438;
+  color:white;padding:13px 22px;font-size:11px;
+  z-index:80;box-shadow:var(--shadow);
 }
-@media(max-width:850px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){
+  .nav{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+  .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .product-image{height:270px}
+}
 @media(max-width:600px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-  .product-img{height:165px}
-  .product-info{padding:11px}
-  .hero{margin:15px 12px;padding:42px 22px}
-  .section{padding:0 13px;margin:35px auto}
-  .logo{font-size:20px}
-  .nav{padding:13px}
-  .nav-btn{padding:8px 10px;font-size:12px}
-  .section-head h2{font-size:25px}
+  .announcement{font-size:8px;letter-spacing:1.5px}
+  .nav{padding:14px 17px}
+  .brand{font-size:21px}
+  .hero{margin:12px 12px 0;grid-template-columns:1fr}
+  .hero-copy{padding:55px 27px 42px}
+  .hero h1{font-size:47px}
+  .hero-image{min-height:280px}
+  .intro{margin:65px auto 40px}
+  .intro h2{font-size:30px}
+  .shop{padding:0 15px 55px}
+  .shop-head h2{font-size:29px}
+  .shop-tools{width:100%}
+  .shop-tools input{flex:1;min-width:0;width:50%}
+  .shop-tools select{min-width:125px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 12px}
+  .product-image{height:210px}
+  .product-name{font-size:15px}
+  .features{grid-template-columns:1fr;padding:40px 20px;gap:25px}
 }
 </style>
 </head>
 
 <body>
-<div class="topbar">BEAUTY MEETS ELEGANCE · WELCOME TO NAYMA'S FLOW</div>
 
-<header>
+<div class="announcement">
+  A LITTLE BEAUTY, A LOT OF ELEGANCE · WELCOME TO NAYMA'S FLOW
+</div>
+
+<header class="header">
   <nav class="nav">
-    <a class="logo" href="#">Nayma's <span>Flow.</span></a>
-    <div class="nav-actions">
-      <button class="nav-btn" onclick="toggleTheme()" id="themeBtn">☾</button>
-      <button class="nav-btn" onclick="openDrawer('wishlist')">♡ <span id="wishCount">0</span></button>
-      <button class="nav-btn" onclick="openDrawer('cart')">Bag (<span id="cartCount">0</span>)</button>
+    <a href="#" class="brand">Nayma's <span>Flow</span></a>
+
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#about">Our Story</a>
+      <a href="#footer">Contact</a>
+    </div>
+
+    <div class="nav-right">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Theme">☾</button>
+      <button class="icon-btn" onclick="openDrawer('wishlist')" aria-label="Wishlist">♡ <span id="wishCount">0</span></button>
+      <button class="icon-btn" onclick="openDrawer('cart')" aria-label="Shopping bag">♧ <span id="cartCount">0</span></button>
     </div>
   </nav>
 </header>
 
 <section class="hero">
-  <small>Discover your elegance</small>
-  <h1>Beauty Begins With The Little Things.</h1>
-  <p>Explore our collection of beauty essentials, skincare and elegant jewellery. Made to complement your everyday style.</p>
-  <button class="primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Explore Collection →</button>
+  <div class="hero-copy">
+    <div class="eyebrow">The beauty edit · 2027</div>
+    <h1>Elegance in Every Little Detail.</h1>
+    <p>
+      Discover a thoughtful collection of beauty essentials,
+      skincare favourites and timeless accessories.
+      A little something special, just for you.
+    </p>
+    <a href="#shop" class="hero-btn">Discover the collection &nbsp; →</a>
+  </div>
+  <div class="hero-image" role="img" aria-label="Beauty collection"></div>
+</section>
+
+<section class="intro" id="about">
+  <div class="eyebrow">Welcome to our world</div>
+  <h2>Beauty Meets Elegance</h2>
+  <p>
+    We believe beauty lives in the details. Explore carefully
+    selected pieces that bring a touch of elegance to your
+    everyday moments.
+  </p>
 </section>
 
 <main>
-<section class="section" id="shop">
-  <div class="section-head">
+<section class="shop" id="shop">
+  <div class="shop-head">
     <div>
-      <h2>Our Collection</h2>
-      <p>Thoughtfully selected pieces for your beauty and style.</p>
+      <div class="eyebrow">Curated for you</div>
+      <h2>The Collection</h2>
+      <p>Explore our latest beauty and lifestyle essentials.</p>
     </div>
-    <div class="tools">
-      <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+    <div class="shop-tools">
+      <input type="search" id="search" placeholder="Search collection..." oninput="renderProducts()">
       <select id="sort" onchange="renderProducts()">
-        <option value="new">Latest first</option>
+        <option value="new">Latest arrivals</option>
         <option value="low">Price: Low to High</option>
         <option value="high">Price: High to Low</option>
         <option value="az">Name: A to Z</option>
       </select>
     </div>
   </div>
+
   <div class="categories" id="categories"></div>
-  <div class="grid" id="products">
-    <div class="status">Loading collection...</div>
+  <div class="product-grid" id="products">
+    <div class="loading">Preparing your collection...</div>
   </div>
 </section>
 </main>
 
-<footer>
-  <h2>Nayma's Flow</h2>
-  <p>Beauty Meets Elegance</p>
-  <p>Discover beauty. Celebrate yourself.</p>
-  <p>© <span id="year"></span> Nayma's Flow. All rights reserved.</p>
+<section class="features">
+  <div class="feature">
+    <div class="feature-symbol">✧</div>
+    <h3>Thoughtful Selection</h3>
+    <p>Beautifully selected pieces for your everyday collection.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-symbol">♡</div>
+    <h3>Made for Your Style</h3>
+    <p>Discover details that express your unique personality.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-symbol">◇</div>
+    <h3>Beauty in Details</h3>
+    <p>A little elegance can make every moment special.</p>
+  </div>
+</section>
+
+<footer class="footer" id="footer">
+  <div class="footer-brand">Nayma's <span>Flow</span></div>
+  <p>BEAUTY MEETS ELEGANCE</p>
+  <p>Discover beauty. Celebrate your style.</p>
+  <div class="footer-bottom">
+    © <span id="year"></span> NAYMA'S FLOW · ALL RIGHTS RESERVED
+  </div>
 </footer>
 
 <div class="overlay" id="overlay" onclick="outsideClose(event)">
   <div class="drawer">
-    <div class="drawer-head">
-      <h2 id="drawerTitle">Your Bag</h2>
-      <button class="close" onclick="closeDrawer()">×</button>
+    <div class="drawer-header">
+      <h2 id="drawerTitle">Your Shopping Bag</h2>
+      <button class="close-btn" onclick="closeDrawer()">×</button>
     </div>
     <div id="drawerContent"></div>
   </div>
@@ -238,140 +419,125 @@ footer p{color:#d7c4ca;font-size:13px}
 const SUPABASE_URL = "https://trowzkxukojplggblvqk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fITh7IeFQliuj29aJDHv2Q_4aYDG1xp";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let products = [];
 let category = "All";
 let cart = JSON.parse(localStorage.getItem("nf_cart") || "[]");
 let wishlist = JSON.parse(localStorage.getItem("nf_wishlist") || "[]");
 
-const categories = ["All","Cosmetics","Skincare","Jewellery","Bangles","Accessories"];
+const defaultCategories = [
+  "All","Cosmetics","Skincare","Jewellery","Bangles","Accessories"
+];
 
-function safe(value){
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[ch]);
+  })[c]);
 }
 
 function money(value){
-  return "৳" + Number(value || 0).toLocaleString("en-BD");
+  return "৳"+Number(value || 0).toLocaleString("en-BD");
 }
 
-function toast(message){
-  const el = document.getElementById("toast");
-  el.textContent = message;
-  el.style.display = "block";
+function showToast(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;
+  el.style.display="block";
   clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(()=>el.style.display="none",2300);
+  window.toastTimer=setTimeout(()=>el.style.display="none",2300);
 }
 
 async function loadProducts(){
-  const grid = document.getElementById("products");
-  grid.innerHTML = '<div class="status">Loading products...</div>';
+  const grid=document.getElementById("products");
+  grid.innerHTML='<div class="loading">Preparing your collection...</div>';
 
-  const {data,error} = await db
+  const {data,error}=await db
     .from("products")
     .select("id,name,description,price,category,image_url,stock,is_active,created_at")
     .eq("is_active",true)
     .order("created_at",{ascending:false});
 
   if(error){
-    console.error(error);
-    grid.innerHTML = '<div class="status">Could not load products. Please refresh the page.</div>';
+    console.error("Product loading error:",error);
+    grid.innerHTML='<div class="loading">Our collection could not be loaded. Please refresh and try again.</div>';
     return;
   }
 
-  products = data || [];
+  products=data || [];
   renderCategories();
   renderProducts();
   updateBadges();
 }
 
 function renderCategories(){
-  const el = document.getElementById("categories");
-  el.innerHTML = categories.map(c => `
-    <button class="chip ${category===c?'active':''}" onclick="setCategory('${safe(c)}')">
-      ${safe(c)}
-    </button>
+  const found=products.map(p=>p.category).filter(Boolean);
+  const unique=[...new Set([...defaultCategories,...found])];
+
+  document.getElementById("categories").innerHTML=unique.map(c=>`
+    <button class="category ${category===c?'active':''}"
+      onclick="setCategory('${escapeHTML(c)}')">${escapeHTML(c)}</button>
   `).join("");
 }
 
-function setCategory(c){
-  category = c;
+function setCategory(value){
+  category=value;
   renderCategories();
   renderProducts();
 }
 
 function renderProducts(){
-  const grid = document.getElementById("products");
-  const query = document.getElementById("search").value.toLowerCase().trim();
-  let list = products.filter(p => {
-    const matchesCategory = category==="All" ||
-      String(p.category || "").toLowerCase()===category.toLowerCase();
-    const matchesSearch = (p.name+" "+(p.description||"")+" "+(p.category||""))
+  const query=document.getElementById("search").value.toLowerCase().trim();
+  const sort=document.getElementById("sort").value;
+
+  let list=products.filter(p=>{
+    const catMatch=category==="All" ||
+      String(p.category||"").toLowerCase()===category.toLowerCase();
+    const searchMatch=(String(p.name||"")+" "+String(p.description||"")+" "+String(p.category||""))
       .toLowerCase().includes(query);
-    return matchesCategory && matchesSearch;
+    return catMatch && searchMatch;
   });
 
-  const sort = document.getElementById("sort").value;
   if(sort==="low") list.sort((a,b)=>Number(a.price)-Number(b.price));
   if(sort==="high") list.sort((a,b)=>Number(b.price)-Number(a.price));
-  if(sort==="az") list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort==="az") list.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+
+  const grid=document.getElementById("products");
 
   if(!list.length){
-    grid.innerHTML = '<div class="status" style="grid-column:1/-1">No products found. Please check back soon.</div>';
+    grid.innerHTML='<div class="loading">No products found in this collection.</div>';
     return;
   }
 
-  grid.innerHTML = list.map(p => {
-    const image = p.image_url
-      ? `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy" onerror="this.style.display='none'">`
-      : `<span class="no-image">Nayma's Flow</span>`;
-    const isWish = wishlist.includes(String(p.id));
-    const stock = Number(p.stock || 0);
+  grid.innerHTML=list.map(p=>{
+    const id=escapeHTML(p.id);
+    const isWished=wishlist.includes(String(p.id));
+    const image=p.image_url
+      ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none'">`
+      : `<div style="height:100%;display:grid;place-items:center;color:#a77b80;font-family:Georgia,serif">Nayma's Flow</div>`;
+
+    const available=Number(p.stock||0)>0;
 
     return `
-    <article class="product">
-      <div class="product-img">${image}</div>
-      <div class="product-info">
-        <small>${safe(p.category || "Collection")}</small>
-        <h3>${safe(p.name)}</h3>
-        <div class="price">${money(p.price)}</div>
-        <small>${stock>0 ? "In stock" : "Out of stock"}</small>
-        <div class="product-buttons">
-          <button onclick="addToCart('${safe(p.id)}')" ${stock<=0?'disabled style="opacity:.5"':''}>
-            ${stock>0?"Add to Bag":"Unavailable"}
+      <article class="product-card">
+        <div class="product-image">
+          ${image}
+          <button class="wish-btn" onclick="toggleWish('${id}')" aria-label="Wishlist">
+            ${isWished?"♥":"♡"}
           </button>
-          <button class="wish" onclick="toggleWish('${safe(p.id)}')">${isWish?"♥":"♡"}</button>
         </div>
-      </div>
-    </article>`;
+        <div class="product-info">
+          <div class="product-category">${escapeHTML(p.category||"Collection")}</div>
+          <h3 class="product-name">${escapeHTML(p.name)}</h3>
+          <div class="product-price">${money(p.price)}</div>
+          <div class="stock-label">${available?"Available":"Currently unavailable"}</div>
+          <button class="add-btn" onclick="addToCart('${id}')" ${available?"":"disabled"}>
+            ${available?"Add to bag":"Out of stock"}
+          </button>
+        </div>
+      </article>
+    `;
   }).join("");
-}
-
-function addToCart(id){
-  const p = products.find(x=>String(x.id)===String(id));
-  if(!p || Number(p.stock||0)<=0) return toast("Product is unavailable.");
-
-  const item = cart.find(x=>String(x.id)===String(id));
-  if(item){
-    if(item.qty >= Number(p.stock)) return toast("Available stock limit reached.");
-    item.qty++;
-  }else{
-    cart.push({id:String(id),qty:1});
-  }
-  saveState();
-  toast("Added to your bag.");
-}
-
-function toggleWish(id){
-  id = String(id);
-  wishlist = wishlist.includes(id)
-    ? wishlist.filter(x=>x!==id)
-    : [...wishlist,id];
-  saveState();
-  renderProducts();
-  toast("Wishlist updated.");
 }
 
 function saveState(){
@@ -381,74 +547,114 @@ function saveState(){
 }
 
 function updateBadges(){
-  document.getElementById("cartCount").textContent =
-    cart.reduce((n,x)=>n+Number(x.qty),0);
-  document.getElementById("wishCount").textContent = wishlist.length;
+  document.getElementById("cartCount").textContent=
+    cart.reduce((sum,item)=>sum+Number(item.qty||0),0);
+  document.getElementById("wishCount").textContent=wishlist.length;
+}
+
+function addToCart(id){
+  const p=products.find(x=>String(x.id)===String(id));
+  if(!p || Number(p.stock||0)<=0) return showToast("Product unavailable.");
+
+  const item=cart.find(x=>String(x.id)===String(id));
+  if(item){
+    if(item.qty>=Number(p.stock)) return showToast("Stock limit reached.");
+    item.qty++;
+  }else{
+    cart.push({id:String(id),qty:1});
+  }
+
+  saveState();
+  showToast("Added to your shopping bag.");
+}
+
+function toggleWish(id){
+  id=String(id);
+  wishlist=wishlist.includes(id)
+    ? wishlist.filter(x=>x!==id)
+    : [...wishlist,id];
+
+  saveState();
+  renderProducts();
+  showToast("Wishlist updated.");
 }
 
 function openDrawer(type){
-  const overlay = document.getElementById("overlay");
-  const title = document.getElementById("drawerTitle");
-  const content = document.getElementById("drawerContent");
+  const overlay=document.getElementById("overlay");
+  const title=document.getElementById("drawerTitle");
+  const content=document.getElementById("drawerContent");
   overlay.classList.add("show");
 
   if(type==="wishlist"){
-    title.textContent = "Your Wishlist";
-    const items = wishlist.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
-    content.innerHTML = items.length ? items.map(p=>`
-      <div class="cart-row">
-        <div style="flex:1">
-          <strong>${safe(p.name)}</strong><br>
-          <span class="price">${money(p.price)}</span>
+    title.textContent="Your Wishlist";
+    const items=wishlist.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+
+    content.innerHTML=items.length ? items.map(p=>`
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <strong>${escapeHTML(p.name)}</strong>
+          <small>${money(p.price)}</small>
         </div>
-        <button onclick="toggleWish('${safe(p.id)}');openDrawer('wishlist')">Remove</button>
-        <button onclick="addToCart('${safe(p.id)}')">Add</button>
-      </div>`).join("") : '<div class="status">Your wishlist is empty.</div>';
+        <button onclick="toggleWish('${escapeHTML(p.id)}');openDrawer('wishlist')">Remove</button>
+        <button onclick="addToCart('${escapeHTML(p.id)}')">Add</button>
+      </div>
+    `).join("") : '<div class="loading">Your wishlist is empty.</div>';
     return;
   }
 
-  title.textContent = "Your Shopping Bag";
-  const items = cart.map(item=>{
-    const p = products.find(x=>String(x.id)===String(item.id));
-    return p ? {p,qty:item.qty} : null;
+  title.textContent="Your Shopping Bag";
+
+  const items=cart.map(item=>{
+    const p=products.find(x=>String(x.id)===String(item.id));
+    return p?{p,qty:item.qty}:null;
   }).filter(Boolean);
 
   if(!items.length){
-    content.innerHTML = '<div class="status">Your shopping bag is empty.</div>';
+    content.innerHTML='<div class="loading">Your shopping bag is empty.</div>';
     return;
   }
 
-  const total = items.reduce((sum,x)=>sum+Number(x.p.price)*x.qty,0);
-  content.innerHTML = items.map(x=>`
-    <div class="cart-row">
-      <div style="flex:1">
-        <strong>${safe(x.p.name)}</strong><br>
-        ${money(x.p.price)} × ${x.qty}
+  const total=items.reduce((sum,item)=>sum+Number(item.p.price)*item.qty,0);
+
+  content.innerHTML=items.map(item=>`
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <strong>${escapeHTML(item.p.name)}</strong>
+        <small>${money(item.p.price)} × ${item.qty}</small>
       </div>
-      <button onclick="changeQty('${safe(x.p.id)}',-1)">−</button>
-      <button onclick="changeQty('${safe(x.p.id)}',1)">+</button>
-      <button onclick="removeCart('${safe(x.p.id)}')">Remove</button>
+      <button onclick="changeQty('${escapeHTML(item.p.id)}',-1)">−</button>
+      <button onclick="changeQty('${escapeHTML(item.p.id)}',1)">+</button>
+      <button onclick="removeCart('${escapeHTML(item.p.id)}')">×</button>
     </div>
-  `).join("") + `
-    <div class="total">Total: ${money(total)}</div>
-    <p style="color:var(--muted);font-size:13px;line-height:1.6">
-      Your bag is saved on this device. Online checkout and order submission have not been connected yet.
-    </p>`;
+  `).join("")+`
+    <div class="cart-total">Total: ${money(total)}</div>
+    <p class="note">
+      Your shopping bag is saved on this device. Online checkout and order
+      submission will be connected separately.
+    </p>
+  `;
 }
 
 function changeQty(id,amount){
-  const item = cart.find(x=>String(x.id)===String(id));
-  const p = products.find(x=>String(x.id)===String(id));
-  if(!item || !p) return;
-  item.qty += amount;
-  if(item.qty<=0) cart = cart.filter(x=>String(x.id)!==String(id));
-  else if(item.qty>Number(p.stock||0)) item.qty=Number(p.stock||0);
+  const item=cart.find(x=>String(x.id)===String(id));
+  const p=products.find(x=>String(x.id)===String(id));
+  if(!item||!p)return;
+
+  item.qty+=amount;
+
+  if(item.qty<=0){
+    cart=cart.filter(x=>String(x.id)!==String(id));
+  }else if(item.qty>Number(p.stock||0)){
+    item.qty=Number(p.stock||0);
+    showToast("Available stock limit reached.");
+  }
+
   saveState();
   openDrawer("cart");
 }
 
 function removeCart(id){
-  cart = cart.filter(x=>String(x.id)!==String(id));
+  cart=cart.filter(x=>String(x.id)!==String(id));
   saveState();
   openDrawer("cart");
 }
@@ -458,21 +664,22 @@ function closeDrawer(){
 }
 
 function outsideClose(event){
-  if(event.target.id==="overlay") closeDrawer();
+  if(event.target.id==="overlay")closeDrawer();
 }
 
 function toggleTheme(){
-  const dark = document.documentElement.getAttribute("data-theme")==="dark";
-  document.documentElement.setAttribute("data-theme",dark?"light":"dark");
-  localStorage.setItem("nf_theme",dark?"light":"dark");
-  document.getElementById("themeBtn").textContent = dark?"☾":"☀";
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  const next=dark?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  localStorage.setItem("nf_theme",next);
+  document.getElementById("themeBtn").textContent=dark?"☾":"☀";
 }
 
-document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("year").textContent=new Date().getFullYear();
 
-const savedTheme = localStorage.getItem("nf_theme") || "light";
+const savedTheme=localStorage.getItem("nf_theme")||"light";
 document.documentElement.setAttribute("data-theme",savedTheme);
-document.getElementById("themeBtn").textContent = savedTheme==="dark"?"☀":"☾";
+document.getElementById("themeBtn").textContent=savedTheme==="dark"?"☀":"☾";
 
 updateBadges();
 loadProducts();
