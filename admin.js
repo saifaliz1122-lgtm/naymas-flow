@@ -12,10 +12,7 @@ async function adminLogin() {
 
   $("loginMessage").textContent = "Checking...";
 
-  const { error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
     $("loginMessage").textContent = error.message;
@@ -28,12 +25,8 @@ async function adminLogin() {
 async function checkAdmin() {
   const { data: { user } } = await db.auth.getUser();
 
-  if (!user) {
-    showLogin();
-    return;
-  }
+  if (!user) return showLogin();
 
-  // Database must verify admin status using RLS policies.
   const { data, error } = await db.rpc("is_admin");
 
   if (error || data !== true) {
@@ -47,8 +40,8 @@ async function checkAdmin() {
   $("dashboard").style.display = "block";
   $("adminEmail").textContent = user.email;
 
-  loadProducts();
-  loadOrders();
+  await loadProducts();
+  await loadOrders();
 }
 
 function showLogin() {
@@ -63,7 +56,8 @@ async function loadProducts() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("productRows").innerHTML = "<tr><td colspan='4'>Could not load products.</td></tr>";
+    $("productRows").innerHTML =
+      "<tr><td colspan='4'>Could not load products.</td></tr>";
     return;
   }
 
@@ -81,7 +75,9 @@ async function loadProducts() {
   `).join("");
 
   document.querySelectorAll("[data-delete]").forEach(button => {
-    button.addEventListener("click", () => deleteProduct(button.dataset.delete));
+    button.addEventListener("click", () =>
+      deleteProduct(button.dataset.delete)
+    );
   });
 }
 
@@ -92,7 +88,8 @@ async function addProduct() {
 
   if (!name || !Number.isFinite(price) || price < 0 ||
       !Number.isInteger(stock) || stock < 0) {
-    $("productMessage").textContent = "Enter a valid name, price and stock.";
+    $("productMessage").textContent =
+      "Enter a valid name, price and stock.";
     return;
   }
 
@@ -118,7 +115,7 @@ async function addProduct() {
   ["pName", "pPrice", "pStock", "pCategory", "pImage", "pDescription"]
     .forEach(id => $(id).value = "");
 
-  loadProducts();
+  await loadProducts();
 }
 
 async function deleteProduct(id) {
@@ -131,29 +128,85 @@ async function deleteProduct(id) {
     return;
   }
 
-  loadProducts();
+  await loadProducts();
 }
 
 async function loadOrders() {
-  const { data, error } = await db
+  const rows = $("orderRows");
+
+  rows.innerHTML =
+    "<tr><td colspan='7'>Loading orders...</td></tr>";
+
+  const { data: orders, error } = await db
     .from("orders")
-    .select("*")
+    .select("id, created_at, full_name, phone, address, total, status")
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("orderRows").innerHTML = "<tr><td colspan='3'>Could not load orders.</td></tr>";
+    rows.innerHTML =
+      `<tr><td colspan="7">${escapeText(error.message)}</td></tr>`;
     return;
   }
 
-  $("orderCount").textContent = data.length;
+  $("orderCount").textContent = orders.length;
 
-  $("orderRows").innerHTML = data.map(order => `
-    <tr>
-      <td>${escapeText(String(order.id))}</td>
-      <td>৳${Number(order.total || 0).toFixed(2)}</td>
-      <td>${escapeText(order.status || "Pending")}</td>
-    </tr>
-  `).join("");
+  if (!orders.length) {
+    rows.innerHTML =
+      "<tr><td colspan='7'>No orders found.</td></tr>";
+    return;
+  }
+
+  const { data: items, error: itemError } = await db
+    .from("order_items")
+    .select("order_id, product_name, quantity, price");
+
+  if (itemError) {
+    rows.innerHTML =
+      `<tr><td colspan="7">${escapeText(itemError.message)}</td></tr>`;
+    return;
+  }
+
+  rows.innerHTML = orders.map(order => {
+    const orderItems = items.filter(
+      item => String(item.order_id) === String(order.id)
+    );
+
+    const products = orderItems.length
+      ? orderItems.map(item =>
+          `${escapeText(item.product_name)} × ${Number(item.quantity)}`
+        ).join("<br>")
+      : "No product details";
+
+    const date = order.created_at
+      ? new Date(order.created_at).toLocaleString()
+      : "—";
+
+    return `
+      <tr>
+        <td>${escapeText(String(order.id))}</td>
+
+        <td>
+          <strong>${escapeText(order.full_name || "Not found")}</strong>
+        </td>
+
+        <td>${escapeText(order.phone || "Not found")}</td>
+
+        <td>${escapeText(order.address || "Not found")}</td>
+
+        <td>${products}</td>
+
+        <td>
+          ৳${Number(order.total || 0).toFixed(2)}
+        </td>
+
+        <td>
+          ${escapeText(order.status || "Pending")}
+          <br>
+          <small>${escapeText(date)}</small>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function escapeText(value) {
@@ -168,6 +221,7 @@ function escapeText(value) {
 
 $("loginBtn").addEventListener("click", adminLogin);
 $("addProductBtn").addEventListener("click", addProduct);
+
 $("logoutBtn").addEventListener("click", async () => {
   await db.auth.signOut();
   showLogin();
